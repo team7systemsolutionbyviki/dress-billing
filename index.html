@@ -1,0 +1,2209 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clothing Shop POS & Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1e40af;
+      --secondary: #64748b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark-mode {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --text-light: #94a3b8;
+      --border: #334155;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      padding: 20px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-menu {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+    }
+
+    .nav-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s;
+    }
+
+    .nav-item:hover {
+      background: var(--bg);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      background: var(--card);
+      padding: 15px 25px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 25px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    table th {
+      background: var(--bg);
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+    }
+
+    table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    table tr:hover {
+      background: var(--bg);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 25px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--card);
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      z-index: 2000;
+      animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+      }
+
+      to {
+        transform: translateX(0);
+      }
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    }
+
+    .login-card {
+      background: var(--card);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      width: 400px;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .stat-card {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .pos-container {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 20px;
+      height: calc(100vh - 140px);
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 15px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 15px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .product-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .product-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .product-price {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .cart-section {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 15px;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qty-controls {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .cart-summary {
+      border-top: 2px solid var(--border);
+      padding-top: 15px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .summary-row.total {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 40px 12px 15px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+
+      .receipt,
+      .receipt * {
+        visibility: visible;
+      }
+
+      .receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80mm;
+      }
+
+      .barcode-label,
+      .barcode-label * {
+        visibility: visible;
+      }
+
+      .barcode-label {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 60mm;
+        page-break-after: always;
+      }
+    }
+
+    .receipt {
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .receipt-header {
+      text-align: center;
+      margin-bottom: 10px;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 10px;
+    }
+
+    .receipt-body {
+      margin-bottom: 10px;
+    }
+
+    .receipt-footer {
+      border-top: 1px dashed #000;
+      padding-top: 10px;
+      text-align: center;
+    }
+
+    .flex-between {
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="loginScreen" class="login-container">
+    <div class="login-card">
+      <div class="login-header">🛍️ Clothing Shop POS</div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="loginUsername" class="form-input" placeholder="Enter username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="loginPassword" class="form-input" placeholder="Enter password">
+      </div>
+      <button onclick="login()" class="btn btn-primary" style="width:100%">Login</button>
+    </div>
+  </div>
+
+  <div id="appContainer" class="container hidden">
+    <div class="sidebar">
+      <div class="logo">🛍️ ClothShop POS</div>
+      <div class="nav-menu">
+        <div class="nav-item" onclick="navigate('dashboard')">📊 Dashboard</div>
+        <div class="nav-item" onclick="navigate('pos')">💳 POS / Billing</div>
+        <div class="nav-item" onclick="navigate('products')">👕 Products</div>
+        <div class="nav-item" onclick="navigate('inventory')">📦 Inventory</div>
+        <div class="nav-item" onclick="navigate('purchases')">🛒 Purchases</div>
+        <div class="nav-item" onclick="navigate('sales')">📈 Sales History</div>
+        <div class="nav-item" onclick="navigate('reports')">📑 Reports</div>
+        <div class="nav-item" onclick="navigate('expenses')">💰 Expenses</div>
+        <div class="nav-item" onclick="navigate('suppliers')">🏭 Suppliers</div>
+        <div class="nav-item" onclick="navigate('customers')">👥 Customers</div>
+        <div class="nav-item admin-only" onclick="navigate('users')">👤 Users</div>
+        <div class="nav-item admin-only" onclick="navigate('settings')">⚙️ Settings</div>
+      </div>
+      <div style="padding:15px;border-top:1px solid var(--border)">
+        <button onclick="logout()" class="btn btn-danger" style="width:100%">Logout</button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="header">
+        <div>
+          <div style="font-weight:600" id="pageTitle">Dashboard</div>
+          <div style="font-size:12px;color:var(--text-light)" id="userInfo"></div>
+        </div>
+        <div style="display:flex;gap:10px">
+          <span id="currentTime"></span>
+          <button onclick="toggleDarkMode()" class="btn btn-secondary">•</button>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <!-- Dashboard -->
+        <div id="dashboardPage" class="page">
+          <div class="grid grid-4">
+            <div class="stat-card" style="background:linear-gradient(135deg,#10b981,#059669)">
+              <div class="stat-value" id="statTodaySales">0</div>
+              <div class="stat-label">Today's Sales</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#3b82f6,#2563eb)">
+              <div class="stat-value" id="statTotalProducts">0</div>
+              <div class="stat-label">Total Products</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+              <div class="stat-value" id="statLowStock">0</div>
+              <div class="stat-label">Low Stock Items</div>
+            </div>
+            <div class="stat-card" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">
+              <div class="stat-value" id="statMonthSales">0</div>
+              <div class="stat-label">This Month</div>
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-top:20px">
+            <div class="card">
+              <div class="card-header">Recent Sales</div>
+              <div id="recentSales">No sales yet</div>
+            </div>
+            <div class="card">
+              <div class="card-header">Low Stock Alerts</div>
+              <div id="lowStockList">All items in stock</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- POS Page -->
+        <div id="posPage" class="page hidden">
+          <div class="pos-container">
+            <div>
+              <div class="card">
+                <div class="search-box">
+                  <input type="text" id="posSearch" placeholder="Search product by name, barcode, or SKU..."
+                    oninput="searchProducts()">
+                  <span class="search-icon">•</span>
+                </div>
+                <div class="product-grid" id="posProductGrid"></div>
+              </div>
+            </div>
+            <div class="cart-section">
+              <h3 style="margin-bottom:15px">Current Bill</h3>
+              <div class="cart-items" id="cartItems">
+                <div style="text-align:center;color:var(--text-light);padding:40px">Cart is empty</div>
+              </div>
+              <div class="cart-summary">
+                <div class="summary-row"><span>Subtotal:</span><span id="cartSubtotal">0.00</span></div>
+                <div class="summary-row"><span>Discount:</span><input type="number" id="discountInput" value="0"
+                    style="width:80px;padding:4px" onchange="updateCart()"></div>
+                <div class="summary-row"><span>GST (<span id="gstPercent">18</span>%):</span><span
+                    id="cartGST">0.00</span></div>
+                <div class="summary-row total"><span>Total:</span><span id="cartTotal">0.00</span></div>
+              </div>
+              <div style="margin-top:15px;display:grid;gap:10px">
+                <select id="paymentMode" class="form-input">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                </select>
+                <button onclick="completeSale()" class="btn btn-success"
+                  style="width:100%;padding:15px;font-size:16px">• Complete Sale</button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <button onclick="clearCart()" class="btn btn-danger">Clear Cart</button>
+                  <button onclick="reprintLast()" class="btn btn-secondary">Reprint Last</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Products Page -->
+        <div id="productsPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Products</span>
+              <button onclick="showProductModal()" class="btn btn-primary">+ Add Product</button>
+            </div>
+            <table id="productsTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Brand</th>
+                  <th>Size</th>
+                  <th>Color</th>
+                  <th>SKU</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Inventory Page -->
+        <div id="inventoryPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Inventory Management</span>
+              <button onclick="showStockAdjustModal()" class="btn btn-primary">Adjust Stock</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Current Stock</th>
+                  <th>Min Stock</th>
+                  <th>Status</th>
+                  <th>Value</th>
+                </tr>
+              </thead>
+              <tbody id="inventoryTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Purchases Page -->
+        <div id="purchasesPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Purchase History</span>
+              <button onclick="showPurchaseModal()" class="btn btn-primary">+ New Purchase</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Supplier</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Paid</th>
+                  <th>Pending</th>
+                </tr>
+              </thead>
+              <tbody id="purchasesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sales History Page -->
+        <div id="salesPage" class="page hidden">
+          <div class="card">
+            <div class="card-header"><span>Sales History</span></div>
+            <div class="search-box" style="margin-bottom:15px">
+              <input type="text" id="salesSearch" placeholder="Search by invoice number, cashier, payment mode..."
+                oninput="filterSales()">
+              <span class="search-icon">🔍</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Payment</th>
+                  <th>Cashier</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="salesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reportsPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">Reports Dashboard</div>
+            <div class="grid grid-3">
+              <button onclick="showReport('daily')" class="btn btn-primary">Daily Sales</button>
+              <button onclick="showReport('monthly')" class="btn btn-primary">Monthly Sales</button>
+              <button onclick="showReport('gst')" class="btn btn-primary">GST Report</button>
+              <button onclick="showReport('category')" class="btn btn-primary">Category-wise</button>
+              <button onclick="showReport('brand')" class="btn btn-primary">Brand-wise</button>
+              <button onclick="showReport('profit')" class="btn btn-primary">Profit & Loss</button>
+              <button onclick="showReport('payment')" class="btn btn-primary">Payment Modes</button>
+              <button onclick="showReport('staff')" class="btn btn-primary">Staff Performance</button>
+              <button onclick="showReport('expense')" class="btn btn-primary">Expenses</button>
+            </div>
+            <div id="reportContent" class="card" style="margin-top:20px;display:none"></div>
+          </div>
+        </div>
+
+        <!-- Expenses Page -->
+        <div id="expensesPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Expenses</span>
+              <button onclick="showExpenseModal()" class="btn btn-primary">+ Add Expense</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Added By</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Suppliers Page -->
+        <div id="suppliersPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Suppliers</span>
+              <button onclick="showSupplierModal()" class="btn btn-primary">+ Add Supplier</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Address</th>
+                  <th>GSTIN</th>
+                  <th>Outstanding</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="suppliersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Customers Page -->
+        <div id="customersPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Customers</span>
+              <button onclick="showCustomerModal()" class="btn btn-primary">+ Add Customer</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Total Purchases</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="customersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Users Page -->
+        <div id="usersPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">
+              <span>Users & Staff</span>
+              <button onclick="showUserModal()" class="btn btn-primary">+ Add User</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th>Salary</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Settings Page -->
+        <div id="settingsPage" class="page hidden">
+          <div class="card">
+            <div class="card-header">Settings</div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label">Shop Name</label>
+                <input type="text" id="settingShopName" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone</label>
+                <input type="text" id="settingPhone" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" id="settingAddress" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GSTIN</label>
+                <input type="text" id="settingGSTIN" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Currency Symbol</label>
+                <input type="text" id="settingCurrency" class="form-input">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GST Enabled</label>
+                <select id="settingGSTEnabled" class="form-input">
+                  <option value="true">Yes</option>
+                  <option value="false">No</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Logo Upload</label>
+                <input type="file" id="settingLogo" class="form-input" accept="image/*" onchange="uploadLogo(event)">
+                <div id="logoPreview" style="margin-top:10px"></div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">UPI ID (for receipt)</label>
+                <input type="text" id="settingUPI" class="form-input" placeholder="yourname@upi">
+              </div>
+              <div class="form-group">
+                <label class="form-label">UPI QR Code Upload</label>
+                <input type="file" id="settingQR" class="form-input" accept="image/*" onchange="uploadQR(event)">
+                <div id="qrPreview" style="margin-top:10px"></div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Receipt Footer Message</label>
+              <input type="text" id="settingFooter" class="form-input">
+            </div>
+            <div style="display:flex;gap:10px;margin-top:20px">
+              <button onclick="saveSettings()" class="btn btn-success">Save Settings</button>
+              <button onclick="backupData()" class="btn btn-primary">Backup Data</button>
+              <button onclick="document.getElementById('restoreFile').click()" class="btn btn-secondary">Restore
+                Data</button>
+              <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreData(event)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="receiptContainer" class="hidden"></div>
+
+  <script>
+    // ============= DATA STORAGE =============
+    const DB = {
+      get: (key) => JSON.parse(localStorage.getItem(key) || '[]'),
+      set: (key, data) => localStorage.setItem(key, JSON.stringify(data)),
+      getSingle: (key) => JSON.parse(localStorage.getItem(key) || 'null'),
+      setSingle: (key, data) => localStorage.setItem(key, JSON.stringify(data))
+    };
+
+    let currentUser = null;
+    let cart = [];
+    let lastInvoice = null;
+
+    // ============= INITIALIZATION =============
+    function init() {
+      if (!DB.getSingle('users')) {
+        DB.setSingle('users', [{ id: 1, username: 'admin', password: 'admin123', role: 'admin', name: 'Administrator', phone: '', salary: 0 }]);
+      }
+      if (!DB.getSingle('settings')) {
+        DB.setSingle('settings', {
+          shopName: 'Clothing Shop', address: '123 Main St', phone: '1234567890', gstin: '',
+          currency: '', gstEnabled: true, footerMessage: 'Thank you for shopping!', darkMode: false
+        });
+      }
+      if (!DB.getSingle('invoiceCounter')) DB.setSingle('invoiceCounter', 1);
+
+      const savedUser = sessionStorage.getItem('currentUser');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        showApp();
+      }
+
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+      }, 1000);
+    }
+
+    // ============= AUTHENTICATION =============
+    function login() {
+      const username = document.getElementById('loginUsername').value;
+      const password = document.getElementById('loginPassword').value;
+      const users = DB.getSingle('users');
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (user) {
+        currentUser = user;
+        sessionStorage.setItem('currentUser', JSON.stringify(user));
+        showApp();
+        showToast('Login successful!', 'success');
+      } else {
+        showToast('Invalid credentials', 'error');
+      }
+    }
+
+    function logout() {
+      // Auto backup before logout
+      backupData();
+
+      currentUser = null;
+      sessionStorage.removeItem('currentUser');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appContainer').classList.add('hidden');
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appContainer').classList.remove('hidden');
+      document.getElementById('userInfo').textContent = `${currentUser.name} (${currentUser.role})`;
+
+      if (currentUser.role === 'cashier') {
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      }
+
+      navigate('dashboard');
+    }
+
+    // ============= NAVIGATION =============
+    function navigate(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+      const pageMap = {
+        dashboard: 'Dashboard',
+        pos: 'POS / Billing',
+        products: 'Products',
+        inventory: 'Inventory',
+        purchases: 'Purchases',
+        sales: 'Sales History',
+        reports: 'Reports',
+        expenses: 'Expenses',
+        suppliers: 'Suppliers',
+        customers: 'Customers',
+        users: 'Users',
+        settings: 'Settings'
+      };
+
+      document.getElementById('pageTitle').textContent = pageMap[page];
+      document.getElementById(`${page}Page`).classList.remove('hidden');
+      event.target.classList.add('active');
+
+      // Load page data
+      if (page === 'dashboard') loadDashboard();
+      if (page === 'pos') loadPOS();
+      if (page === 'products') loadProducts();
+      if (page === 'inventory') loadInventory();
+      if (page === 'purchases') loadPurchases();
+      if (page === 'sales') loadSales();
+      if (page === 'expenses') loadExpenses();
+      if (page === 'suppliers') loadSuppliers();
+      if (page === 'customers') loadCustomers();
+      if (page === 'users') loadUsers();
+      if (page === 'settings') loadSettings();
+    }
+
+    // ============= DASHBOARD =============
+    function loadDashboard() {
+      const sales = DB.get('sales');
+      const products = DB.get('products');
+      const today = new Date().toISOString().split('T')[0];
+      const thisMonth = new Date().toISOString().slice(0, 7);
+
+      const todaySales = sales.filter(s => s.date.startsWith(today) && s.status === 'completed');
+      const monthSales = sales.filter(s => s.date.startsWith(thisMonth) && s.status === 'completed');
+      const lowStock = products.filter(p => p.stock <= p.minStock);
+
+      const todayTotal = todaySales.reduce((sum, s) => sum + s.total, 0);
+      const monthTotal = monthSales.reduce((sum, s) => sum + s.total, 0);
+
+      document.getElementById('statTodaySales').textContent = `${todayTotal.toFixed(2)}`;
+      document.getElementById('statTotalProducts').textContent = products.length;
+      document.getElementById('statLowStock').textContent = lowStock.length;
+      document.getElementById('statMonthSales').textContent = `${monthTotal.toFixed(2)}`;
+
+      const recentSales = sales.slice(-5).reverse();
+      document.getElementById('recentSales').innerHTML = recentSales.length ?
+        recentSales.map(s => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <strong>${s.invoiceNo}</strong> - ${s.total.toFixed(2)} - ${new Date(s.date).toLocaleString()}
+    </div>`).join('') : 'No sales yet';
+
+      document.getElementById('lowStockList').innerHTML = lowStock.length ?
+        lowStock.map(p => `<div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <strong>${p.name}</strong> - Stock: ${p.stock} <span class="badge badge-warning">Low</span>
+    </div>`).join('') : 'All items in stock';
+    }
+
+    // ============= POS / BILLING =============
+    function loadPOS() {
+      const products = DB.get('products');
+      const grid = document.getElementById('posProductGrid');
+
+      grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="addToCart(${p.id})">
+      <div class="product-name">${p.name}</div>
+      <div style="font-size:12px;color:var(--text-light)">${p.brand} | ${p.size}</div>
+      <div class="product-price">${p.sellingPrice}</div>
+      <div style="font-size:11px;margin-top:5px">Stock: ${p.stock}</div>
+    </div>
+  `).join('');
+
+      updateCart();
+    }
+
+    function searchProducts() {
+      const query = document.getElementById('posSearch').value.toLowerCase();
+      const products = DB.get('products');
+      const filtered = products.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        p.barcode?.toLowerCase().includes(query) ||
+        p.sku?.toLowerCase().includes(query)
+      );
+
+      const grid = document.getElementById('posProductGrid');
+      grid.innerHTML = filtered.map(p => `
+    <div class="product-card" onclick="addToCart(${p.id})">
+      <div class="product-name">${p.name}</div>
+      <div style="font-size:12px;color:var(--text-light)">${p.brand} | ${p.size}</div>
+      <div class="product-price">${p.sellingPrice}</div>
+      <div style="font-size:11px;margin-top:5px">Stock: ${p.stock}</div>
+    </div>
+  `).join('');
+    }
+
+    function addToCart(productId) {
+      const products = DB.get('products');
+      const product = products.find(p => p.id === productId);
+
+      if (!product || product.stock <= 0) {
+        showToast('Product out of stock', 'error');
+        return;
+      }
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        if (existing.qty < product.stock) {
+          existing.qty++;
+        } else {
+          showToast('Not enough stock', 'error');
+          return;
+        }
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+
+      updateCart();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      updateCart();
+    }
+
+    function updateQty(productId, delta) {
+      const item = cart.find(i => i.id === productId);
+      const products = DB.get('products');
+      const product = products.find(p => p.id === productId);
+
+      if (item) {
+        item.qty += delta;
+        if (item.qty <= 0) {
+          removeFromCart(productId);
+        } else if (item.qty > product.stock) {
+          item.qty = product.stock;
+          showToast('Maximum stock reached', 'error');
+        }
+        updateCart();
+      }
+    }
+
+    function updateCart() {
+      const cartEl = document.getElementById('cartItems');
+
+      if (cart.length === 0) {
+        cartEl.innerHTML = '<div style="text-align:center;color:var(--text-light);padding:40px">Cart is empty</div>';
+        document.getElementById('cartSubtotal').textContent = '0.00';
+        document.getElementById('cartGST').textContent = '0.00';
+        document.getElementById('cartTotal').textContent = '0.00';
+        return;
+      }
+
+      cartEl.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div style="flex:1">
+        <div style="font-weight:600">${item.name}</div>
+        <div style="font-size:12px;color:var(--text-light)">${item.size} | ${item.color}</div>
+        <div style="font-size:14px;color:var(--primary)">${item.sellingPrice} x ${item.qty} = ${(item.sellingPrice * item.qty).toFixed(2)}</div>
+      </div>
+      <div class="qty-controls">
+        <button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>
+        <span style="padding:0 10px;font-weight:600">${item.qty}</span>
+        <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+        <button class="qty-btn" style="background:var(--danger);margin-left:5px" onclick="removeFromCart(${item.id})">�</button>
+      </div>
+    </div>
+  `).join('');
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.sellingPrice * item.qty), 0);
+      const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+      const subtotalAfterDiscount = subtotal - discount;
+      const settings = DB.getSingle('settings');
+      const gstAmount = settings.gstEnabled ? (subtotalAfterDiscount * 0.18) : 0;
+      const total = subtotalAfterDiscount + gstAmount;
+
+      document.getElementById('cartSubtotal').textContent = `${subtotal.toFixed(2)}`;
+      document.getElementById('cartGST').textContent = `${gstAmount.toFixed(2)}`;
+      document.getElementById('cartTotal').textContent = `${total.toFixed(2)}`;
+    }
+
+    function clearCart() {
+      if (confirm('Clear current cart?')) {
+        cart = [];
+        document.getElementById('discountInput').value = 0;
+        updateCart();
+      }
+    }
+
+    function completeSale() {
+      if (cart.length === 0) {
+        showToast('Cart is empty', 'error');
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + (item.sellingPrice * item.qty), 0);
+      const discount = parseFloat(document.getElementById('discountInput').value) || 0;
+      const subtotalAfterDiscount = subtotal - discount;
+      const settings = DB.getSingle('settings');
+      const gstAmount = settings.gstEnabled ? (subtotalAfterDiscount * 0.18) : 0;
+      const total = subtotalAfterDiscount + gstAmount;
+      const paymentMode = document.getElementById('paymentMode').value;
+
+      let counter = DB.getSingle('invoiceCounter');
+      const invoiceNo = `INV-${new Date().toISOString().split('T')[0].replace(/-/g, '')}-${String(counter).padStart(4, '0')}`;
+      DB.setSingle('invoiceCounter', counter + 1);
+
+      const sale = {
+        id: Date.now(),
+        invoiceNo,
+        date: new Date().toISOString(),
+        items: cart.map(item => ({ ...item })),
+        subtotal,
+        discount,
+        gstAmount,
+        total,
+        paymentMode,
+        cashier: currentUser.username,
+        status: 'completed'
+      };
+
+      const sales = DB.get('sales');
+      sales.push(sale);
+      DB.set('sales', sales);
+
+      // Update stock
+      const products = DB.get('products');
+      cart.forEach(item => {
+        const product = products.find(p => p.id === item.id);
+        if (product) product.stock -= item.qty;
+      });
+      DB.set('products', products);
+
+      lastInvoice = sale;
+      printReceipt(sale);
+      cart = [];
+      document.getElementById('discountInput').value = 0;
+      updateCart();
+      showToast('Sale completed successfully!', 'success');
+    }
+
+    function reprintLast() {
+      if (lastInvoice) {
+        printReceipt(lastInvoice);
+      } else {
+        showToast('No recent invoice to reprint', 'error');
+      }
+    }
+
+    function printReceipt(sale) {
+      const settings = DB.getSingle('settings');
+      const receipt = `
+    <div class="receipt">
+      <div class="receipt-header">
+        ${settings.logo ? `<div style="text-align:center;margin-bottom:10px"><img src="${settings.logo}" style="max-width:150px;max-height:60px"></div>` : ''}
+        <h2>${settings.shopName}</h2>
+        <div>${settings.address}</div>
+        <div>Phone: ${settings.phone}</div>
+        ${settings.gstin ? `<div>GSTIN: ${settings.gstin}</div>` : ''}
+      </div>
+      <div class="receipt-body">
+        <div class="flex-between" style="margin-bottom:10px">
+          <strong>Invoice: ${sale.invoiceNo}</strong>
+          <span>${new Date(sale.date).toLocaleString()}</span>
+        </div>
+        <div style="border-bottom:1px dashed #000;margin-bottom:10px"></div>
+        ${sale.items.map(item => `
+          <div class="flex-between" style="margin-bottom:5px">
+            <div>
+              <div>${item.name} (${item.size})</div>
+              <div style="font-size:10px">${item.qty} x ${settings.currency}${item.sellingPrice}</div>
+            </div>
+            <div>${settings.currency}${(item.qty * item.sellingPrice).toFixed(2)}</div>
+          </div>
+        `).join('')}
+        <div style="border-bottom:1px dashed #000;margin:10px 0"></div>
+        <div class="flex-between"><span>Subtotal:</span><span>${settings.currency}${sale.subtotal.toFixed(2)}</span></div>
+        ${sale.discount > 0 ? `<div class="flex-between"><span>Discount:</span><span>-${settings.currency}${sale.discount.toFixed(2)}</span></div>` : ''}
+        ${settings.gstEnabled ? `<div class="flex-between"><span>GST (18%):</span><span>${settings.currency}${sale.gstAmount.toFixed(2)}</span></div>` : ''}
+        <div class="flex-between" style="font-weight:bold;font-size:16px;margin-top:5px">
+          <span>Total:</span><span>${settings.currency}${sale.total.toFixed(2)}</span>
+        </div>
+        <div class="flex-between" style="margin-top:10px"><span>Payment:</span><span>${sale.paymentMode}</span></div>
+      </div>
+      <div class="receipt-footer">
+        <div>${settings.footerMessage}</div>
+        ${settings.upiId ? `
+          <div style="margin-top:10px;border-top:1px dashed #000;padding-top:10px">
+            <strong>UPI Payment:</strong><br>${settings.upiId}
+            ${settings.upiQR ? `<div style="margin-top:5px"><img src="${settings.upiQR}" style="max-width:100px;max-height:100px"></div>` : ''}
+          </div>
+        ` : ''}
+        <div style="margin-top:5px">Cashier: ${sale.cashier}</div>
+      </div>
+    </div>
+  `;
+
+      const container = document.getElementById('receiptContainer');
+      container.innerHTML = receipt;
+      container.classList.remove('hidden');
+
+      setTimeout(() => {
+        window.print();
+        container.classList.add('hidden');
+      }, 100);
+    }
+
+    // ============= PRODUCTS =============
+    function loadProducts() {
+      const products = DB.get('products');
+      const tbody = document.querySelector('#productsTable tbody');
+
+      tbody.innerHTML = products.map(p => `
+    <tr>
+      <td>${p.name}</td>
+      <td>${p.category}</td>
+      <td>${p.brand}</td>
+      <td>${p.size}</td>
+      <td>${p.color}</td>
+      <td>${p.sku || '-'}</td>
+      <td>${p.sellingPrice}</td>
+      <td>${p.stock}</td>
+      <td>
+        <button onclick="editProduct(${p.id})" class="btn btn-secondary" style="padding:5px 10px">Edit</button>
+        <button onclick="deleteProduct(${p.id})" class="btn btn-danger" style="padding:5px 10px">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function showProductModal(productId = null) {
+      const product = productId ? DB.get('products').find(p => p.id === productId) : null;
+
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">${product ? 'Edit Product' : 'Add Product'}</div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input type="text" id="prodName" class="form-input" value="${product?.name || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <input type="text" id="prodCategory" class="form-input" value="${product?.category || ''}" placeholder="Men/Women/Kids">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand</label>
+          <input type="text" id="prodBrand" class="form-input" value="${product?.brand || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Size</label>
+          <select id="prodSize" class="form-input"><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Color</label>
+          <input type="text" id="prodColor" class="form-input" value="${product?.color || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">SKU/Barcode</label>
+          <input type="text" id="prodSKU" class="form-input" value="${product?.sku || ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cost Price</label>
+          <input type="number" id="prodCost" class="form-input" value="${product?.costPrice || 0}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Selling Price *</label>
+          <input type="number" id="prodSelling" class="form-input" value="${product?.sellingPrice || 0}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MRP</label>
+          <input type="number" id="prodMRP" class="form-input" value="${product?.mrp || 0}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">GST %</label>
+          <input type="number" id="prodGST" class="form-input" value="${product?.gstPercent || 18}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stock Quantity *</label>
+          <input type="number" id="prodStock" class="form-input" value="${product?.stock || 0}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Min Stock (Alert)</label>
+          <input type="number" id="prodMinStock" class="form-input" value="${product?.minStock || 5}">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveProduct(${product?.id || null}); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+
+      document.body.appendChild(modal);
+      if (product) document.getElementById('prodSize').value = product.size;
+    }
+
+    function editProduct(id) {
+      showProductModal(id);
+    }
+
+    function saveProduct(id) {
+      const data = {
+        id: id || Date.now(),
+        name: document.getElementById('prodName').value,
+        category: document.getElementById('prodCategory').value,
+        brand: document.getElementById('prodBrand').value,
+        size: document.getElementById('prodSize').value,
+        color: document.getElementById('prodColor').value,
+        sku: document.getElementById('prodSKU').value,
+        costPrice: parseFloat(document.getElementById('prodCost').value) || 0,
+        sellingPrice: parseFloat(document.getElementById('prodSelling').value) || 0,
+        mrp: parseFloat(document.getElementById('prodMRP').value) || 0,
+        gstPercent: parseFloat(document.getElementById('prodGST').value) || 18,
+        stock: parseInt(document.getElementById('prodStock').value) || 0,
+        minStock: parseInt(document.getElementById('prodMinStock').value) || 5
+      };
+
+      if (!data.name || !data.category || !data.sellingPrice) {
+        showToast('Please fill required fields', 'error');
+        return;
+      }
+
+      let products = DB.get('products');
+      if (id) {
+        products = products.map(p => p.id === id ? data : p);
+      } else {
+        products.push(data);
+      }
+      DB.set('products', products);
+
+      loadProducts();
+      showToast('Product saved successfully', 'success');
+    }
+
+    function deleteProduct(id) {
+      if (confirm('Delete this product?')) {
+        let products = DB.get('products');
+        products = products.filter(p => p.id !== id);
+        DB.set('products', products);
+        loadProducts();
+        showToast('Product deleted', 'success');
+      }
+    }
+
+    // ============= INVENTORY =============
+    function loadInventory() {
+      const products = DB.get('products');
+      const tbody = document.getElementById('inventoryTable');
+
+      tbody.innerHTML = products.map(p => {
+        const status = p.stock <= p.minStock ? '<span class="badge badge-danger">Low Stock</span>' : '<span class="badge badge-success">In Stock</span>';
+        const value = p.stock * p.costPrice;
+        return `
+      <tr>
+        <td>${p.name} (${p.size} - ${p.color})</td>
+        <td>${p.stock}</td>
+        <td>${p.minStock}</td>
+        <td>${status}</td>
+        <td>${value.toFixed(2)}</td>
+      </tr>
+    `;
+      }).join('');
+    }
+
+    function showStockAdjustModal() {
+      const products = DB.get('products');
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">Stock Adjustment</div>
+      <div class="form-group">
+        <label class="form-label">Select Product</label>
+        <select id="adjProduct" class="form-input">
+          ${products.map(p => `<option value="${p.id}">${p.name} (${p.size})</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Adjustment Type</label>
+        <select id="adjType" class="form-input">
+          <option value="add">Add Stock</option>
+          <option value="remove">Remove Stock</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity</label>
+        <input type="number" id="adjQty" class="form-input" value="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Reason</label>
+        <input type="text" id="adjReason" class="form-input" placeholder="Damaged, Return, etc.">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveStockAdjustment(); this.closest('.modal').remove()" class="btn btn-primary">Adjust</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function saveStockAdjustment() {
+      const productId = parseInt(document.getElementById('adjProduct').value);
+      const type = document.getElementById('adjType').value;
+      const qty = parseInt(document.getElementById('adjQty').value);
+      const reason = document.getElementById('adjReason').value;
+
+      let products = DB.get('products');
+      const product = products.find(p => p.id === productId);
+
+      if (product) {
+        if (type === 'add') {
+          product.stock += qty;
+        } else {
+          product.stock = Math.max(0, product.stock - qty);
+        }
+        DB.set('products', products);
+        loadInventory();
+        showToast('Stock adjusted successfully', 'success');
+      }
+    }
+
+    // ============= PURCHASES =============
+    function loadPurchases() {
+      const purchases = DB.get('purchases');
+      const tbody = document.getElementById('purchasesTable');
+
+      tbody.innerHTML = purchases.map(p => `
+    <tr>
+      <td>${new Date(p.date).toLocaleDateString()}</td>
+      <td>${p.supplier}</td>
+      <td>${p.items.length} items</td>
+      <td>${p.totalAmount.toFixed(2)}</td>
+      <td>${p.paid.toFixed(2)}</td>
+      <td>${p.pending.toFixed(2)}</td>
+    </tr>
+  `).join('');
+    }
+
+    function showPurchaseModal() {
+      const suppliers = DB.get('suppliers');
+      const products = DB.get('products');
+
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">New Purchase</div>
+      <div class="form-group">
+        <label class="form-label">Supplier</label>
+        <select id="purSupplier" class="form-input">
+          ${suppliers.map(s => `<option value="${s.name}">${s.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Product</label>
+        <select id="purProduct" class="form-input">
+          ${products.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity</label>
+        <input type="number" id="purQty" class="form-input" value="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price per Unit</label>
+        <input type="number" id="purPrice" class="form-input" value="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount Paid</label>
+        <input type="number" id="purPaid" class="form-input" value="0">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="savePurchase(); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function savePurchase() {
+      const supplier = document.getElementById('purSupplier').value;
+      const productId = parseInt(document.getElementById('purProduct').value);
+      const qty = parseInt(document.getElementById('purQty').value);
+      const price = parseFloat(document.getElementById('purPrice').value);
+      const paid = parseFloat(document.getElementById('purPaid').value);
+
+      const products = DB.get('products');
+      const product = products.find(p => p.id === productId);
+
+      const totalAmount = qty * price;
+      const pending = totalAmount - paid;
+
+      const purchase = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        supplier,
+        items: [{ productId, productName: product.name, qty, price }],
+        totalAmount,
+        paid,
+        pending
+      };
+
+      const purchases = DB.get('purchases');
+      purchases.push(purchase);
+      DB.set('purchases', purchases);
+
+      // Update stock
+      product.stock += qty;
+      DB.set('products', products);
+
+      loadPurchases();
+      showToast('Purchase recorded successfully', 'success');
+    }
+
+    // ============= SALES HISTORY =============
+    function loadSales() {
+      const sales = DB.get('sales');
+      const tbody = document.getElementById('salesTable');
+
+      tbody.innerHTML = sales.slice().reverse().map(s => `
+    <tr>
+      <td>${s.invoiceNo}</td>
+      <td>${new Date(s.date).toLocaleString()}</td>
+      <td>${s.items.length} items</td>
+      <td>${s.total.toFixed(2)}</td>
+      <td>${s.paymentMode}</td>
+      <td>${s.cashier}</td>
+      <td>
+        <button onclick="reprintSale('${s.invoiceNo}')" class="btn btn-secondary" style="padding:5px 10px">Print</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function reprintSale(invoiceNo) {
+      const sales = DB.get('sales');
+      const sale = sales.find(s => s.invoiceNo === invoiceNo);
+      if (sale) printReceipt(sale);
+    }
+
+
+    function filterSales() {
+      const query = document.getElementById('salesSearch').value.toLowerCase();
+      const sales = DB.get('sales');
+      const filtered = sales.filter(s =>
+        s.invoiceNo.toLowerCase().includes(query) ||
+        s.cashier.toLowerCase().includes(query) ||
+        s.paymentMode.toLowerCase().includes(query) ||
+        s.date.includes(query)
+      );
+
+      const tbody = document.getElementById('salesTable');
+      tbody.innerHTML = filtered.slice().reverse().map(s => `
+    <tr>
+      <td>``</td>
+      <td>``</td>
+      <td>`` items</td>
+      <td>``</td>
+      <td>``</td>
+      <td>``</td>
+      <td>
+        <button onclick="reprintSale('``')" class="btn btn-secondary" style="padding:5px 10px">Print</button>
+      </td>
+    </tr>
+  `).join('');
+    }// ============= REPORTS =============
+    function showReport(type) {
+      const reportContent = document.getElementById('reportContent');
+      reportContent.style.display = 'block';
+
+      const sales = DB.get('sales').filter(s => s.status === 'completed');
+      const products = DB.get('products');
+      const expenses = DB.get('expenses');
+
+      let html = '<div class="card-header">Report</div>';
+
+      if (type === 'daily') {
+        const today = new Date().toISOString().split('T')[0];
+        const todaySales = sales.filter(s => s.date.startsWith(today));
+        const total = todaySales.reduce((sum, s) => sum + s.total, 0);
+        html += `<h3>Daily Sales Report - ${today}</h3>
+      <p>Total Sales: ${total.toFixed(2)}</p>
+      <p>Number of Transactions: ${todaySales.length}</p>`;
+      } else if (type === 'monthly') {
+        const thisMonth = new Date().toISOString().slice(0, 7);
+        const monthSales = sales.filter(s => s.date.startsWith(thisMonth));
+        const total = monthSales.reduce((sum, s) => sum + s.total, 0);
+        html += `<h3>Monthly Sales Report - ${thisMonth}</h3>
+      <p>Total Sales: ${total.toFixed(2)}</p>
+      <p>Number of Transactions: ${monthSales.length}</p>`;
+      } else if (type === 'gst') {
+        const totalGST = sales.reduce((sum, s) => sum + s.gstAmount, 0);
+        html += `<h3>GST Summary Report</h3>
+      <p>Total GST Collected: ${totalGST.toFixed(2)}</p>
+      <p>CGST (9%): ${(totalGST / 2).toFixed(2)}</p>
+      <p>SGST (9%): ${(totalGST / 2).toFixed(2)}</p>`;
+      } else if (type === 'profit') {
+        const totalRevenue = sales.reduce((sum, s) => sum + s.total, 0);
+        const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+        const profit = totalRevenue - totalExpenses;
+        html += `<h3>Profit & Loss Report</h3>
+      <p>Total Revenue: ${totalRevenue.toFixed(2)}</p>
+      <p>Total Expenses: ${totalExpenses.toFixed(2)}</p>
+      <p><strong>Net Profit: ${profit.toFixed(2)}</strong></p>`;
+      } else if (type === 'category') {
+        const categoryMap = {};
+        sales.forEach(s => {
+          s.items.forEach(item => {
+            const cat = item.category || 'Uncategorized';
+            categoryMap[cat] = (categoryMap[cat] || 0) + (item.sellingPrice * item.qty);
+          });
+        });
+        html += '<h3>Category-wise Sales</h3><ul>';
+        for (const [cat, amount] of Object.entries(categoryMap)) {
+          html += `<li>${cat}: ${amount.toFixed(2)}</li>`;
+        }
+        html += '</ul>';
+      } else if (type === 'payment') {
+        const paymentMap = {};
+        sales.forEach(s => {
+          paymentMap[s.paymentMode] = (paymentMap[s.paymentMode] || 0) + s.total;
+        });
+        html += '<h3>Payment Mode Report</h3><ul>';
+        for (const [mode, amount] of Object.entries(paymentMap)) {
+          html += `<li>${mode}: ${amount.toFixed(2)}</li>`;
+        }
+        html += '</ul>';
+      }
+
+      reportContent.innerHTML = html;
+    }
+
+    // ============= EXPENSES =============
+    function loadExpenses() {
+      const expenses = DB.get('expenses');
+      const tbody = document.getElementById('expensesTable');
+
+      tbody.innerHTML = expenses.map(e => `
+    <tr>
+      <td>${new Date(e.date).toLocaleDateString()}</td>
+      <td>${e.category}</td>
+      <td>${e.amount.toFixed(2)}</td>
+      <td>${e.description}</td>
+      <td>${e.createdBy}</td>
+    </tr>
+  `).join('');
+    }
+
+    function showExpenseModal() {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">Add Expense</div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select id="expCategory" class="form-input">
+          <option>Rent</option><option>Electricity</option><option>Transport</option>
+          <option>Salaries</option><option>Marketing</option><option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Amount</label>
+        <input type="number" id="expAmount" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <input type="text" id="expDesc" class="form-input">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveExpense(); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function saveExpense() {
+      const expense = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        category: document.getElementById('expCategory').value,
+        amount: parseFloat(document.getElementById('expAmount').value),
+        description: document.getElementById('expDesc').value,
+        createdBy: currentUser.username
+      };
+
+      const expenses = DB.get('expenses');
+      expenses.push(expense);
+      DB.set('expenses', expenses);
+      loadExpenses();
+      showToast('Expense added', 'success');
+    }
+
+    // ============= SUPPLIERS =============
+    function loadSuppliers() {
+      const suppliers = DB.get('suppliers');
+      const tbody = document.getElementById('suppliersTable');
+
+      tbody.innerHTML = suppliers.map(s => `
+    <tr>
+      <td>${s.name}</td>
+      <td>${s.phone}</td>
+      <td>${s.address}</td>
+      <td>${s.gstin || '-'}</td>
+      <td>${s.outstanding.toFixed(2)}</td>
+      <td>
+        <button onclick="deleteSupplier(${s.id})" class="btn btn-danger" style="padding:5px 10px">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function showSupplierModal() {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">Add Supplier</div>
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" id="supName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" id="supPhone" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Address</label>
+        <input type="text" id="supAddress" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">GSTIN</label>
+        <input type="text" id="supGSTIN" class="form-input">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveSupplier(); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function saveSupplier() {
+      const supplier = {
+        id: Date.now(),
+        name: document.getElementById('supName').value,
+        phone: document.getElementById('supPhone').value,
+        address: document.getElementById('supAddress').value,
+        gstin: document.getElementById('supGSTIN').value,
+        outstanding: 0
+      };
+
+      const suppliers = DB.get('suppliers');
+      suppliers.push(supplier);
+      DB.set('suppliers', suppliers);
+      loadSuppliers();
+      showToast('Supplier added', 'success');
+    }
+
+    function deleteSupplier(id) {
+      if (confirm('Delete this supplier?')) {
+        let suppliers = DB.get('suppliers');
+        suppliers = suppliers.filter(s => s.id !== id);
+        DB.set('suppliers', suppliers);
+        loadSuppliers();
+        showToast('Supplier deleted', 'success');
+      }
+    }
+
+    // ============= CUSTOMERS =============
+    function loadCustomers() {
+      const customers = DB.get('customers');
+      const tbody = document.getElementById('customersTable');
+
+      tbody.innerHTML = customers.map(c => `
+    <tr>
+      <td>${c.name}</td>
+      <td>${c.phone}</td>
+      <td>${c.email || '-'}</td>
+      <td>${c.totalPurchases.toFixed(2)}</td>
+      <td>
+        <button onclick="deleteCustomer(${c.id})" class="btn btn-danger" style="padding:5px 10px">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function showCustomerModal() {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">Add Customer</div>
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" id="custName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" id="custPhone" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="custEmail" class="form-input">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveCustomer(); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function saveCustomer() {
+      const customer = {
+        id: Date.now(),
+        name: document.getElementById('custName').value,
+        phone: document.getElementById('custPhone').value,
+        email: document.getElementById('custEmail').value,
+        totalPurchases: 0
+      };
+
+      const customers = DB.get('customers');
+      customers.push(customer);
+      DB.set('customers', customers);
+      loadCustomers();
+      showToast('Customer added', 'success');
+    }
+
+    function deleteCustomer(id) {
+      if (confirm('Delete this customer?')) {
+        let customers = DB.get('customers');
+        customers = customers.filter(c => c.id !== id);
+        DB.set('customers', customers);
+        loadCustomers();
+        showToast('Customer deleted', 'success');
+      }
+    }
+
+    // ============= USERS =============
+    function loadUsers() {
+      const users = DB.getSingle('users');
+      const tbody = document.getElementById('usersTable');
+
+      tbody.innerHTML = users.map(u => `
+    <tr>
+      <td>${u.username}</td>
+      <td>${u.name}</td>
+      <td>${u.role}</td>
+      <td>${u.phone}</td>
+      <td>${u.salary}</td>
+      <td>
+        <button onclick="deleteUser(${u.id})" class="btn btn-danger" style="padding:5px 10px" ${u.id === 1 ? 'disabled' : ''}>Delete</button>
+      </td>
+    </tr>
+  `).join('');
+    }
+
+    function showUserModal() {
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">Add User</div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="userName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="userPass" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="userFullName" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Role</label>
+        <select id="userRole" class="form-input">
+          <option value="cashier">Cashier</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" id="userPhone" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Monthly Salary</label>
+        <input type="number" id="userSalary" class="form-input" value="0">
+      </div>
+      <div class="modal-footer">
+        <button onclick="this.closest('.modal').remove()" class="btn btn-secondary">Cancel</button>
+        <button onclick="saveUser(); this.closest('.modal').remove()" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  `;
+      document.body.appendChild(modal);
+    }
+
+    function saveUser() {
+      const user = {
+        id: Date.now(),
+        username: document.getElementById('userName').value,
+        password: document.getElementById('userPass').value,
+        name: document.getElementById('userFullName').value,
+        role: document.getElementById('userRole').value,
+        phone: document.getElementById('userPhone').value,
+        salary: parseFloat(document.getElementById('userSalary').value)
+      };
+
+      const users = DB.getSingle('users');
+      users.push(user);
+      DB.setSingle('users', users);
+      loadUsers();
+      showToast('User added', 'success');
+    }
+
+    function deleteUser(id) {
+      if (id === 1) return;
+      if (confirm('Delete this user?')) {
+        let users = DB.getSingle('users');
+        users = users.filter(u => u.id !== id);
+        DB.setSingle('users', users);
+        loadUsers();
+        showToast('User deleted', 'success');
+      }
+    }
+
+
+    function uploadLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const logoData = e.target.result;
+        const preview = document.getElementById('logoPreview');
+        preview.innerHTML = '<img src="' + logoData + '" style="max-width:200px;max-height:100px;border:1px solid var(--border);padding:5px">';
+
+        const settings = DB.getSingle('settings');
+        settings.logo = logoData;
+        DB.setSingle('settings', settings);
+        showToast('Logo uploaded successfully', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function uploadQR(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const qrData = e.target.result;
+        const preview = document.getElementById('qrPreview');
+        preview.innerHTML = '<img src="' + qrData + '" style="max-width:200px;max-height:200px;border:1px solid var(--border);padding:5px">';
+
+        const settings = DB.getSingle('settings');
+        settings.upiQR = qrData;
+        DB.setSingle('settings', settings);
+        showToast('UPI QR Code uploaded successfully', 'success');
+      };
+      reader.readAsDataURL(file);
+    }// ============= SETTINGS =============
+    function loadSettings() {
+      const settings = DB.getSingle('settings');
+      document.getElementById('settingShopName').value = settings.shopName;
+      document.getElementById('settingPhone').value = settings.phone;
+      document.getElementById('settingAddress').value = settings.address;
+      document.getElementById('settingGSTIN').value = settings.gstin;
+      document.getElementById('settingCurrency').value = settings.currency;
+      document.getElementById('settingGSTEnabled').value = settings.gstEnabled;
+      document.getElementById('settingFooter').value = settings.footerMessage;
+      document.getElementById('settingUPI').value = settings.upiId || '';
+
+      if (settings.logo) {
+        document.getElementById('logoPreview').innerHTML = '<img src="' + settings.logo + '" style="max-width:200px;max-height:100px;border:1px solid var(--border);padding:5px">';
+      }
+      if (settings.upiQR) {
+        document.getElementById('qrPreview').innerHTML = '<img src="' + settings.upiQR + '" style="max-width:200px;max-height:200px;border:1px solid var(--border);padding:5px">';
+      }
+    }
+
+    function saveSettings() {
+      const currentSettings = DB.getSingle('settings');
+      const settings = {
+        shopName: document.getElementById('settingShopName').value,
+        phone: document.getElementById('settingPhone').value,
+        address: document.getElementById('settingAddress').value,
+        gstin: document.getElementById('settingGSTIN').value,
+        currency: document.getElementById('settingCurrency').value,
+        gstEnabled: document.getElementById('settingGSTEnabled').value === 'true',
+        footerMessage: document.getElementById('settingFooter').value,
+        upiId: document.getElementById('settingUPI').value,
+        logo: currentSettings.logo || '',
+        upiQR: currentSettings.upiQR || '',
+        darkMode: currentSettings.darkMode
+      };
+
+      DB.setSingle('settings', settings);
+      showToast('Settings saved', 'success');
+    }
+
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+      const settings = DB.getSingle('settings');
+      settings.darkMode = document.body.classList.contains('dark-mode');
+      DB.setSingle('settings', settings);
+    }
+
+    function backupData() {
+      const data = {
+        products: DB.get('products'),
+        sales: DB.get('sales'),
+        purchases: DB.get('purchases'),
+        expenses: DB.get('expenses'),
+        suppliers: DB.get('suppliers'),
+        customers: DB.get('customers'),
+        users: DB.getSingle('users'),
+        settings: DB.getSingle('settings'),
+        invoiceCounter: DB.getSingle('invoiceCounter')
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `clothing-pos-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      showToast('Backup downloaded', 'success');
+    }
+
+    function restoreData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          DB.set('products', data.products || []);
+          DB.set('sales', data.sales || []);
+          DB.set('purchases', data.purchases || []);
+          DB.set('expenses', data.expenses || []);
+          DB.set('suppliers', data.suppliers || []);
+          DB.set('customers', data.customers || []);
+          DB.setSingle('users', data.users || []);
+          DB.setSingle('settings', data.settings || {});
+          DB.setSingle('invoiceCounter', data.invoiceCounter || 1);
+          showToast('Data restored successfully', 'success');
+          setTimeout(() => location.reload(), 1000);
+        } catch (err) {
+          showToast('Invalid backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+
+
+    // ============= UTILITIES =============
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // ============= INIT =============
+    init();
+  </script>
+</body>
+
+</html>

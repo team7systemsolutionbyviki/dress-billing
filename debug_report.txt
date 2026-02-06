@@ -1,0 +1,40 @@
+﻿function showReport(type) {
+  const reportContent = document.getElementById('reportContent');
+  reportContent.style.display = 'block';
+  
+  const sales = DB.get('sales').filter(s => s.status === 'completed');
+  const products = DB.get('products');
+  const expenses = DB.get('expenses');
+  
+  let html = '<div class="card-header">Report</div>';
+  
+  if (type === 'daily') {
+    const today = new Date().toISOString().split('T')[0];
+    const todaySales = sales.filter(s => s.date.startsWith(today));
+    const total = todaySales.reduce((sum, s) => sum + s.total, 0);
+    html += `<h3>Daily Sales Report - ${today}</h3>
+      <p>Total Sales: ${total.toFixed(2)}</p>
+      <p>Number of Transactions: ${todaySales.length}</p>`;
+  } else if (type === 'monthly') {
+    const thisMonth = new Date().toISOString().slice(0, 7);
+    const monthSales = sales.filter(s => s.date.startsWith(thisMonth));
+    const total = monthSales.reduce((sum, s) => sum + s.total, 0);
+    html += `<h3>Monthly Sales Report - ${thisMonth}</h3>
+      <p>Total Sales: ${total.toFixed(2)}</p>
+      <p>Number of Transactions: ${monthSales.length}</p>`;
+  } else if (type === 'gst') {
+    const totalGST = sales.reduce((sum, s) => sum + s.gstAmount, 0);
+    html += `<h3>GST Summary Report</h3>
+      <p>Total GST Collected: ${totalGST.toFixed(2)}</p>
+      <p>CGST (9%): ${(totalGST / 2).toFixed(2)}</p>
+      <p>SGST (9%): ${(totalGST / 2).toFixed(2)}</p>`;
+  } else if (type === 'profit') {
+    const totalRevenue = sales.reduce((sum, s) => sum + s.total, 0);
+    const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+    const profit = totalRevenue - totalExpenses;
+    html += `<h3>Profit & Loss Report</h3>
+      <p>Total Revenue: ${totalRevenue.toFixed(2)}</p>
+      <p>Total Expenses: ${totalExpenses.toFixed(2)}</p>
+      <p><strong>Net Profit: ${profit.toFixed(2)}</strong></p>`;
+  } else if (type === 'category') {
+    const categoryMap = {}
