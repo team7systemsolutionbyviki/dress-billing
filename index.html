@@ -475,62 +475,100 @@
     }
 
     @media print {
-      body * {
-        visibility: hidden;
+      @page {
+        margin: 0;
+        size: auto;
       }
 
-      .receipt,
-      .receipt * {
-        visibility: visible;
+      body {
+        margin: 0;
+        padding: 0;
+        background: white;
+      }
+
+      /* Hide everything by default */
+      body>*:not(#receiptContainer) {
+        display: none !important;
+      }
+
+      #receiptContainer {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
       }
 
       .receipt {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 80mm;
+        width: 100%;
+        max-width: 80mm;
+        /* Standard thermal width */
+        margin: 0 auto;
       }
 
-      .barcode-label,
-      .barcode-label * {
-        visibility: visible;
-      }
-
+      /* Ensure barcode is visible if used */
       .barcode-label {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 60mm;
+        display: block !important;
         page-break-after: always;
       }
     }
 
+    /* Print Typography & Layout */
     .receipt {
-      font-family: 'Courier New', monospace;
-      font-size: 12px;
-      line-height: 1.4;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #000;
+      line-height: 1.5;
+      background: #fff;
     }
 
     .receipt-header {
       text-align: center;
-      margin-bottom: 10px;
-      border-bottom: 1px dashed #000;
+      margin-bottom: 15px;
       padding-bottom: 10px;
+      border-bottom: 2px solid #000;
+    }
+
+    .receipt-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 5px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .receipt-body {
-      margin-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .receipt-divider {
+      border-bottom: 1px solid #000;
+      margin: 8px 0;
+    }
+
+    .receipt-dotted {
+      border-bottom: 1px dotted #000;
+      margin: 8px 0;
+    }
+
+    .receipt-bold {
+      font-weight: 700;
     }
 
     .receipt-footer {
-      border-top: 1px dashed #000;
-      padding-top: 10px;
+      border-top: 2px solid #000;
+      padding-top: 15px;
       text-align: center;
+      font-size: 13px;
     }
 
     .flex-between {
       display: flex;
       justify-content: space-between;
+      align-items: center;
     }
   </style>
 </head>
@@ -1276,45 +1314,47 @@
       const receipt = `
     <div class="receipt">
       <div class="receipt-header">
-        ${settings.logo ? `<div style="text-align:center;margin-bottom:10px"><img src="${settings.logo}" style="max-width:150px;max-height:60px"></div>` : ''}
+        ${settings.logo ? `<div style="text-align:center;margin-bottom:10px"><img src="${settings.logo}" style="max-width:150px;max-height:80px;filter: grayscale(100%) contrast(1.2);"></div>` : ''}
         <h2>${settings.shopName}</h2>
-        <div>${settings.address}</div>
-        <div>Phone: ${settings.phone}</div>
-        ${settings.gstin ? `<div>GSTIN: ${settings.gstin}</div>` : ''}
+        <div style="font-size:13px">${settings.address}</div>
+        <div style="font-size:13px">Phone: ${settings.phone}</div>
+        ${settings.gstin ? `<div style="font-size:13px">GSTIN: ${settings.gstin}</div>` : ''}
       </div>
       <div class="receipt-body">
-        <div class="flex-between" style="margin-bottom:10px">
-          <strong>Invoice: ${sale.invoiceNo}</strong>
+        <div class="flex-between" style="margin-bottom:10px;font-size:13px">
+          <strong>Inv: ${sale.invoiceNo}</strong>
           <span>${new Date(sale.date).toLocaleString()}</span>
         </div>
-        <div style="border-bottom:1px dashed #000;margin-bottom:10px"></div>
+        <div class="receipt-divider"></div>
         ${sale.items.map(item => `
-          <div class="flex-between" style="margin-bottom:5px">
-            <div>
-              <div>${item.name} (${item.size})</div>
-              <div style="font-size:10px">${item.qty} x ${settings.currency}${item.sellingPrice}</div>
+          <div class="flex-between" style="margin-bottom:6px">
+            <div style="flex:1">
+              <div class="receipt-bold">${item.name}</div>
+              <div style="font-size:12px;color:#333">${item.qty} x ${settings.currency}${item.sellingPrice.toFixed(2)}</div>
             </div>
-            <div>${settings.currency}${(item.qty * item.sellingPrice).toFixed(2)}</div>
+            <div class="receipt-bold">${settings.currency}${(item.qty * item.sellingPrice).toFixed(2)}</div>
           </div>
         `).join('')}
-        <div style="border-bottom:1px dashed #000;margin:10px 0"></div>
+        <div class="receipt-divider"></div>
         <div class="flex-between"><span>Subtotal:</span><span>${settings.currency}${sale.subtotal.toFixed(2)}</span></div>
         ${sale.discount > 0 ? `<div class="flex-between"><span>Discount:</span><span>-${settings.currency}${sale.discount.toFixed(2)}</span></div>` : ''}
         ${settings.gstEnabled ? `<div class="flex-between"><span>GST (18%):</span><span>${settings.currency}${sale.gstAmount.toFixed(2)}</span></div>` : ''}
-        <div class="flex-between" style="font-weight:bold;font-size:16px;margin-top:5px">
+        <div class="receipt-divider"></div>
+        <div class="flex-between" style="font-weight:900;font-size:18px;margin:10px 0">
           <span>Total:</span><span>${settings.currency}${sale.total.toFixed(2)}</span>
         </div>
-        <div class="flex-between" style="margin-top:10px"><span>Payment:</span><span>${sale.paymentMode}</span></div>
+        <div class="flex-between" style="margin-top:5px;font-size:13px"><span>Payment:</span><span>${sale.paymentMode}</span></div>
       </div>
       <div class="receipt-footer">
-        <div>${settings.footerMessage}</div>
+        <div style="font-weight:600;margin-bottom:5px">${settings.footerMessage}</div>
         ${settings.upiId ? `
-          <div style="margin-top:10px;border-top:1px dashed #000;padding-top:10px">
-            <strong>UPI Payment:</strong><br>${settings.upiId}
-            ${settings.upiQR ? `<div style="margin-top:5px"><img src="${settings.upiQR}" style="max-width:100px;max-height:100px"></div>` : ''}
+          <div style="margin-top:15px;border-top:1px dotted #000;padding-top:10px">
+            <strong>UPI Payment</strong><br>
+            <span style="font-size:12px">${settings.upiId}</span>
+            ${settings.upiQR ? `<div style="margin-top:5px"><img src="${settings.upiQR}" style="width:100px;height:100px;display:block;margin:5px auto"></div>` : ''}
           </div>
         ` : ''}
-        <div style="margin-top:5px">Cashier: ${sale.cashier}</div>
+        <div style="margin-top:15px;font-size:11px;color:#555">Cashier: ${sale.cashier}</div>
       </div>
     </div>
   `;
@@ -1326,7 +1366,7 @@
       setTimeout(() => {
         window.print();
         container.classList.add('hidden');
-      }, 100);
+      }, 500);
     }
 
     // ============= PRODUCTS =============
